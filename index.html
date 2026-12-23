@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1823">
+<title>临界防线 · 暮湾海峡</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <svg class="logo" viewBox="0 0 52 50" fill="none" aria-hidden="true"><path fill="#62e5df" d="M25 0 49 40 36 34 25 15 13 34 1 40Z"/><path fill="#ffbe58" d="m25 24 6 10-6 4-6-4Z"/><path fill="#62e5df" d="m4 41 10-3 11 5 11-5 10 3-21 9Z"/></svg>
+    <h1>临界防线<small>CRITICAL FRONTIER</small></h1>
+    <div class="spacer"></div>
+    <button id="rules">玩法说明</button>
+    <button id="sound" aria-label="开启音效"></button>
+    <button id="restart" aria-label="重新开始" title="重新开始"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+  </header>
+  <section class="layout">
+    <section class="left">
+      <div class="hud">
+        <div class="meter"><svg viewBox="0 0 24 24" class="heart"><path d="M12 21S2 15 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 7-10 13-10 13Z"/></svg><span>耐久</span><strong id="hp">6</strong><small>/ 6</small></div>
+        <div class="meter cash"><i></i><span>金币</span><strong id="money">155</strong></div>
+        <div class="meter"><svg class="wave" viewBox="0 0 24 24"><path d="m3 17 9-6 9 6M3 10l9-6 9 6"/></svg><span>波次</span><strong id="number">01</strong><small>/ 05</small></div>
+        <div class="spacer"></div>
+        <button id="speed" title="切换速度">1×</button><button id="pause" aria-label="暂停"></button>
+      </div>
+      <section id="chart" aria-label="暮湾海峡防区">
+        <canvas id="sea" width="1440" height="900"></canvas>
+        <div id="pads"></div>
+        <div class="region"><b>暮湾海峡</b><em id="phase">部署中</em></div>
+        <div id="toast" role="status"></div>
+        <button id="resume" hidden>继续作战</button>
+      </section>
+      <div class="context" id="context"></div>
+    </section>
+    <aside>
+      <div class="brief">
+        <div class="eyebrow"><span id="preview">来袭预报</span><span id="progress"></span></div>
+        <h2 id="mission"></h2>
+        <div id="incoming"></div>
+      </div>
+      <section class="build">
+        <h3>建造防御塔<span>选塔后点空位</span></h3>
+        <div id="shop"></div>
+      </section>
+      <section class="loan">
+        <h3>战时贷款 <span id="debt"></span></h3>
+        <div id="terms"></div>
+        <button id="borrow">借入 100 金</button>
+      </section>
+      <button id="launch">开始第 1 波</button>
+    </aside>
+  </section>
+  <footer><span>守住 5 波，保护港口</span><button id="export">导出战报 ↓</button><button id="about">制作与许可</button></footer>
+</main>
+<dialog id="panel" aria-labelledby="heading"><h2 id="heading"></h2><div id="detail"></div><div id="actions"></div></dialog>
+<script src="engine.js"></script>
+<script src="map.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
