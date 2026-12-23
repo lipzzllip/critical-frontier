@@ -14,9 +14,9 @@ function play(g,action){
     assert(g.tick<60*HZ);
   }
 }
-function plan(boost,baseline=false,borrow=true){
+function plan(boost,{base,borrow=true,frost=true}={}){
   const g=new Defense();
-  if(baseline)g.bonus=n=>15+3*n;
+  if(base!==undefined)g.bonus=n=>base+3*n;
   assert(g.build(2,'rapid')&&g.build(3,'cannon'));
   if(borrow)assert(g.borrow()&&g.build(4,'sniper'));
   play(g);
@@ -29,7 +29,7 @@ function plan(boost,baseline=false,borrow=true){
     if(!borrow)g.build(4,'sniper');
     play(g);
   }
-  if(g.open){g.upgrade(4);g.build(5,'frost');play(g);}
+  if(g.open){g.upgrade(4);if(frost)g.build(5,'frost');play(g);}
   if(g.open){g.upgrade(4);play(g);}
   return g;
 }
@@ -80,16 +80,43 @@ test('C2 禁止重复建造，满级封顶，出售按总投入的 60% 返还',(
   assert(g.upgrade(2)&&g.upgrade(2));assert(!g.upgrade(2));assert(g.sell(2));assert.equal(g.gold,171);
 });
 test('C3 固定策略对照，两版同操作，仅改变清波奖励',()=>{
-  const old=plan([3],true),now=plan([3]);
+  const old=plan([3],{base:15}),now=plan([3]);
   assert.equal(old.phase,'lost');assert.equal(old.records[1].gold,33);assert.equal(old.records.length,3);
   assert.equal(now.phase,'won');assert.equal(now.hp,6);assert.equal(now.kills,75);
 });
 test('C4 过载选择改变战果，无贷款也能通关',()=>{
-  const none=plan([]),double=plan([4,5]),debtFree=plan([3],false,false);
+  const none=plan([]),double=plan([4,5]),debtFree=plan([3],{borrow:false});
   assert.equal(none.hp,4);assert.equal(none.phase,'won');assert.equal(double.phase,'lost');
   assert.equal(double.records.length,3);assert.equal(debtFree.phase,'won');
 });
-for(const [title,g] of [['初版',plan([3],true)],['当前版',plan([3])],['不开过载',plan([])],['双主炮过载',plan([4,5])],['无借款',plan([3],false,false)]]){
+for(const [title,g] of [['初版',plan([3],{base:15})],['当前版',plan([3])],['不开过载',plan([])],['双主炮过载',plan([4,5])],['无借款',plan([3],{borrow:false})]]){
   console.log(title,g.phase,g.records.map(r=>`${r.wave}波 ${r.hp}耐久 ${r.gold}金`).join(' / '));
 }
 console.log(`${count} 项测试通过`);
+
+// 只在本地测试实例中修改奖励，保持线上关卡不变。
+if(process.argv.includes('--balance')){
+  const routes=[
+    ['借款，3 号过载',[3],true],
+    ['借款，不开过载',[],true],
+    ['借款，4、5 号过载',[4,5],true],
+    ['不借款，3 号过载',[3],false]
+  ];
+  for(const [label,boost,borrow] of routes){
+    const wins=[];
+    for(let base=15;base<=65;base++){
+      if(plan(boost,{base,borrow}).phase==='won')wins.push(base);
+    }
+    console.log(label,'可通关的奖励基数',wins.join('、')||'无');
+  }
+  // 同一档奖励下单独改变是否建冰冻塔，观察末波升级预算。
+  for(const [base,frost,gold,outcome] of [
+    [51,true,251,'won'],[52,true,185,'lost'],[52,false,255,'won'],[65,true,237,'won']
+  ]){
+    const g=plan([3],{base,frost});
+    assert.equal(g.records[3].gold,gold);
+    assert.equal(g.phase,outcome);
+    const built=g.towers[5]?.type==='frost';
+    console.log(`基数 ${base}，${built?'已建':'未建'}冰冻塔，第五波前 ${gold} 金，${outcome==='won'?'通关':'失守'}`);
+  }
+}
